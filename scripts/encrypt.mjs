@@ -105,6 +105,8 @@ async function decryptPayload(payload, passphrase) {
 }
 `;
 
+const VAULT_FAVICON = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23007a6b'/%3E%3Crect x='17' y='29' width='30' height='22' rx='4' fill='none' stroke='%23ffffff' stroke-width='4.5'/%3E%3Cpath d='M23 29v-6a9 9 0 0 1 18 0v6' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='40' r='3' fill='%23ffffff'/%3E%3C/svg%3E">`;
+
 function buildPageHtml(payload) {
   return `<!doctype html>
 <html lang="zh-CN">
@@ -112,6 +114,7 @@ function buildPageHtml(payload) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+${VAULT_FAVICON}
 <title>Locked Page</title>
 <style>${COMMON_STYLE}</style>
 </head>
@@ -138,6 +141,10 @@ const PAYLOAD = ${JSON.stringify(payload)};
 const SKEY = 'pp_vault_pass_v1';
 ${DECRYPT_FN_JS}
 function injectVaultBar(html) {
+  const icon = ${JSON.stringify(VAULT_FAVICON)};
+  if (!/<link\\b[^>]*rel=["']?(?:shortcut\\s+)?icon["']?/i.test(html) && /<head[^>]*>/i.test(html)) {
+    html = html.replace(/<head[^>]*>/i, m => m + icon);
+  }
   const bar = '<style id="pv-bar-css">@media print{#pv-bar{display:none!important}}#pv-bar{position:fixed;right:14px;bottom:14px;z-index:2147483647;display:flex;gap:6px;font:12.5px/1 "Segoe UI","PingFang SC",sans-serif}#pv-bar a,#pv-bar button{padding:7px 11px;border-radius:999px;border:1px solid rgba(0,0,0,.15);background:rgba(17,48,55,.9);color:#fff;text-decoration:none;cursor:pointer;backdrop-filter:blur(6px)}#pv-bar button:hover,#pv-bar a:hover{background:#007a6b}</style><div id="pv-bar"><a href="../index.html">← 返回目录</a><button type="button" onclick="sessionStorage.removeItem(\\'pp_vault_pass_v1\\');location.reload()">锁定</button></div>';
   return /<\\/body>/i.test(html) ? html.replace(/<\\/body>/i, bar + '</body>') : html + bar;
 }
@@ -175,6 +182,7 @@ function buildPortalHtml(payload) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+${VAULT_FAVICON}
 <title>Personal Vault</title>
 <style>${COMMON_STYLE}</style>
 </head>

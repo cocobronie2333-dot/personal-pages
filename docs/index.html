@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23007a6b'/%3E%3Crect x='17' y='29' width='30' height='22' rx='4' fill='none' stroke='%23ffffff' stroke-width='4.5'/%3E%3Cpath d='M23 29v-6a9 9 0 0 1 18 0v6' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='40' r='3' fill='%23ffffff'/%3E%3C/svg%3E">
 <title>Personal Vault</title>
 <style>
 :root{color-scheme:light dark;--bg:#eff4f3;--card:#ffffff;--ink:#132a2f;--muted:#5a7076;--line:#d4e0e0;--accent:#007a6b;--accent-ink:#ffffff;--err:#c23b2b}
@@ -66,7 +67,7 @@ a.item:hover{border-color:var(--accent);transform:translateY(-1px)}
 
 <script>
 'use strict';
-const PAYLOAD = {"v":1,"iter":600000,"salt":"3cVUb9G5hqHWwYRhmbfK4A==","iv":"oRWJgaXw492WMKLP","ct":"EHfTjRFtv/BXS5sDA5hxR6gJYv7VJZUTLnhG0U3BRabdj4RwPqsm/Vojh9Mp9O3f6hJuQzMXYa4usgZtTu80BhMngHjVkqBMplXuaPMN/lA9tPHKp8J/9ve98U6bS6WAj/AYPDuNJeS6UWgbzmQQbUj6+KMOtlvQ4vgOmq2Qu34S5zSByMQTpQepHfD6V9FTekcWooziv185nl49vF9Ca8bXX1H3aEc6om7BdXaE/vzvpaJpWmRpB5QxDwHWTgSKXtzc0r5QB9D5zahGy6S31KPHFCebL1g6z/T9O8U4asppkhQATA0QqH/DluKv6wpVZWW00z9TWom+CLThqKz0t4Xjxz3/+0YZL4uydo9di5KsfJDtvba050ZOQE2UgqaNbR/xJd0Z4o03xW4EhPIPGIC62dEqS/x7TtCMEAoHHeSiZVnPP91P3x6CcQJXJ6Ag2iNAEt0ThnFtAlrKqiCcPcrM3RZ9t6W5fN5CNVvsjzTkAiOIFdTFX6YGcCCmn+ZwIjNCu948gNvvt/snbuWMA/ux0a9vwrAwg5F5val18H+mSILpBiM45hiEQEFe/Kv1KzSwaU44RWvI+VNnemSbX0/uTGhnNPGP7jQJIqvLKr4JbCcAz6WZltPu5vwsCLRZdcYdjp//3Z7HsGfzTYxWhUYAYstJM0iKKzt1I9U="};
+const PAYLOAD = {"v":1,"iter":600000,"salt":"6wueMiU+0In/wVeSfV/XzA==","iv":"PGYDIlqmNgS0DA6t","ct":"7fAVua6paPlrrRgWD6VYnMlyEeHr/iv7dJy7t+V1rfyoEL40dmXMd/i72lvIJGI0Z2XtKuwRkPoRzvZ7vmVGUZuHWl+fg6kNWwEjAAXiowQdckGQiea3tbMR0CnmbZ6hYU+1u9l2HAOqLoBFvzwlBwt5MUWL7e6fAbgfw6UBTgdEAb2yE/8NhwnXFsgzPu91vaOiIm6WpOK0ilu5noe8sJmSRKmCkUVSxQPrfkXMDstOOXjs3JpoTCMrVTj/aI1rw/HLazt5De5MR505u+z0ykjnNGMr28XpXjmv0DitWnTE1gKIL/YeHIvCJAhQm0WvVCF13c9uv4gGM9Cu9ei0waYDJ1m/JT6f5ps9xNy5NIBgHRDJJGR8BdyFJppUO1sz+GX2Htk+LF5c7wy7ZJDPWRhs7bx/I4geIgnZMj+SqQcwQhm41D5lxz5EyCfICo7Y5CIB/Xt1YhVi9pDMo7isQvvkZ6k2xGhbf6hF8gDuaKkwzKyhA5cbITzQFWBDJo8JwzGL7HVJGGqlv5kIVKsdDtfSgpMSlvwyBTtfITaG+CHTuYigzwFY6O3nAH1wIl3/3f5p/VNbneHKsNSPFnXRGNkc78K1SK4umDsaMqpqgdhRNk2Xbi+QHlVEup3p8D60FJYX42Wm0/mOFTXeE4BauH7gDtlLD8DsaYuH9oU="};
 const SKEY = 'pp_vault_pass_v1';
 
 async function decryptPayload(payload, passphrase) {
