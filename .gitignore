@@ -1,0 +1,13 @@
+# Strictly ignore all plaintext source pages and local sensitive files
+private_src/
+.env
+*.key
+*.pem
+*.zip
+*.xlsx
+*.csv
+*.pdf
+*.png
+*.jpg
+.DS_Store
+Thumbs.db
