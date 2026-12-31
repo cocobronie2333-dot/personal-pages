@@ -38,6 +38,32 @@ function encryptUtf8(plaintext, passphrase) {
   };
 }
 
+function decryptUtf8(payload, passphrase) {
+  const salt = Buffer.from(payload.salt, 'base64');
+  const iv = Buffer.from(payload.iv, 'base64');
+  const combined = Buffer.from(payload.ct, 'base64');
+  const ct = combined.subarray(0, combined.length - 16);
+  const tag = combined.subarray(combined.length - 16);
+  const key = crypto.pbkdf2Sync(passphrase, salt, payload.iter || ITERATIONS, 32, 'sha256');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+  decipher.setAuthTag(tag);
+  return Buffer.concat([decipher.update(ct), decipher.final()]).toString('utf8');
+}
+
+function loadExistingManifest(passphrase) {
+  const idxPath = path.join(DOCS_DIR, 'index.html');
+  if (!fs.existsSync(idxPath)) return [];
+  const raw = fs.readFileSync(idxPath, 'utf8');
+  const m = raw.match(/const PAYLOAD = (\{[\s\S]*?\});/);
+  if (!m) return [];
+  try {
+    const manifest = JSON.parse(decryptUtf8(JSON.parse(m[1]), passphrase));
+    return Array.isArray(manifest.pages) ? manifest.pages : [];
+  } catch {
+    return [];
+  }
+}
+
 function collectHtmlFiles(dir, base = dir) {
   if (!fs.existsSync(dir)) return [];
   const results = [];
@@ -277,17 +303,35 @@ async function main() {
     process.exit(1);
   }
 
-  fs.mkdirSync(DOCS_DIR, { recursive: true });
-  fs.rmSync(PAGES_DIR, { recursive: true, force: true });
-  fs.mkdirSync(PAGES_DIR, { recursive: true });
-
-  const manifestPages = [];
-  for (const { full, rel } of files) {
+  const existingPages = loadExistingManifest(passphrase);
+  const localItems = files.map(({ full, rel }) => {
     const html = fs.readFileSync(full, 'utf8');
     const stat = fs.statSync(full);
     const title = extractTitle(html, path.basename(rel));
+    return { full, rel, html, stat, title };
+  });
+  const localTitles = new Set(localItems.map(x => x.title));
+
+  // Preserve remote-only encrypted pages whose title is not present in local private_src/
+  const preservedPages = existingPages.filter(
+    p => p && p.slug && !localTitles.has(p.title) && fs.existsSync(path.join(PAGES_DIR, `${p.slug}.html`))
+  );
+  const preservedSlugs = new Set(preservedPages.map(p => p.slug));
+
+  fs.mkdirSync(DOCS_DIR, { recursive: true });
+  fs.mkdirSync(PAGES_DIR, { recursive: true });
+  for (const entry of fs.readdirSync(PAGES_DIR, { withFileTypes: true })) {
+    if (entry.isFile()) {
+      const slug = entry.name.replace(/\.html$/i, '');
+      if (!preservedSlugs.has(slug)) fs.rmSync(path.join(PAGES_DIR, entry.name), { force: true });
+    }
+  }
+
+  const manifestPages = [...preservedPages];
+  for (const { html, stat, title } of localItems) {
     // Opaque random slug so filenames never leak metadata
-    const slug = crypto.randomBytes(6).toString('hex');
+    let slug = crypto.randomBytes(6).toString('hex');
+    while (preservedSlugs.has(slug)) slug = crypto.randomBytes(6).toString('hex');
     const payload = encryptUtf8(html, passphrase);
     fs.writeFileSync(path.join(PAGES_DIR, `${slug}.html`), buildPageHtml(payload), 'utf8');
     manifestPages.push({
